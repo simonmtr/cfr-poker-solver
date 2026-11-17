@@ -1,3 +1,1 @@
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug   # once
-cmake --build build                            # after every change
-./build/rps
+cmake --build build && ./build/rps_tests && ./build/rps

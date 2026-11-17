@@ -32,3 +32,14 @@ Strategy strategy_of_regrets(const Regrets &regrets) {
   }
   return strat;
 }
+
+Values action_values(const Strategy &opp_strategy) {
+  Values vals{};
+  for (int player = 0; player < 3; ++player) {
+    for (int opp = 0; opp < 3; ++opp) {
+      vals[player] += opp_strategy[opp] *
+                      payoff(static_cast<Rps>(player), static_cast<Rps>(opp));
+    }
+  }
+  return vals;
+}

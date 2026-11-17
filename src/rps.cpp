@@ -43,3 +43,23 @@ Values action_values(const Strategy &opp_strategy) {
   }
   return vals;
 }
+
+double expected_value(const Strategy &o, const Values &u) {
+  double res = 0.0;
+  for (int i = 0; i < 3; ++i) {
+    res += o[i] * u[i];
+  }
+  return res;
+}
+
+void train_step(Regrets &regrets, Strategy &strategy_sum, const Strategy &opp) {
+  Strategy player_strat = strategy_of_regrets(regrets);
+  Values u = action_values(opp);
+  double ev = expected_value(player_strat, u);
+  for (int i = 0; i < 3; ++i) {
+    regrets[i] += u[i] - ev;
+  }
+  for (int i = 0; i < 3; ++i) {
+    strategy_sum[i] += player_strat[i];
+  }
+}

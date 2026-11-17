@@ -40,10 +40,30 @@ void test_action_values() {
       array_equal(action_values({1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0}), {0, 0, 0}));
 }
 
+void test_expected_value() {
+  assert(approx_eq(expected_value({0, 1, 0}, {0, 0.1, -0.1}), 0.1));
+  assert(approx_eq(
+      expected_value({1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0}, {0, 0.1, -0.1}), 0));
+}
+
+void test_train_step() {
+  Regrets regrets{};
+  Strategy strategy_sum{};
+  Strategy opp = {0.4, 0.3, 0.3};
+  train_step(regrets, strategy_sum, opp);
+  assert(array_equal(regrets, {0, 0.1, -0.1}));
+  assert(array_equal(strategy_sum, {1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0}));
+  train_step(regrets, strategy_sum, opp);
+  assert(array_equal(regrets, {-0.1, 0.1, -0.3}));
+  assert(array_equal(strategy_sum, {1.0 / 3.0, 4.0 / 3.0, 1.0 / 3.0}));
+}
+
 int main() {
   test_approx_eq();
   test_payoff();
   test_strategy_of_regrets();
   test_action_values();
+  test_expected_value();
+  test_train_step();
   std::cout << "Tests green\n";
 }

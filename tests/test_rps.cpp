@@ -8,6 +8,9 @@ void test_approx_eq() {
 }
 
 void test_payoff() {
+  assert(payoff(PAPER, ROCK) == 1);
+  assert(payoff(ROCK, PAPER) == -1);
+  assert(payoff(SCISSORS, SCISSORS) == 0);
   for (int i = 0; i < 3; ++i) {
     for (int j = 0; j < 3; ++j) {
       Rps a = static_cast<Rps>(i);
@@ -17,8 +20,22 @@ void test_payoff() {
   }
 }
 
+bool strategies_equal(const Strategy &x, const Strategy &y) {
+  return approx_eq(x[0], y[0]) && approx_eq(x[1], y[1]) &&
+         approx_eq(x[2], y[2]);
+}
+
+void test_strategy_of_regrets() {
+  assert(strategies_equal(strategy_of_regrets({1, -2, 3}), {0.25, 0, 0.75}));
+  assert(strategies_equal(strategy_of_regrets({-1, -1, 0}),
+                          {1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0}));
+  assert(strategies_equal(strategy_of_regrets({0, 0, 0}),
+                          {1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0}));
+}
+
 int main() {
   test_approx_eq();
   test_payoff();
+  test_strategy_of_regrets();
   std::cout << "Tests green\n";
 }

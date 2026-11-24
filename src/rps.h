@@ -9,8 +9,6 @@ using Values = std::array<double, 3>;
 
 int payoff(Rps a, Rps b);
 
-bool approx_eq(double x, double y);
-
 Strategy normalize(const std::array<double, 3> &array_sum);
 
 Strategy strategy_of_regrets(const Regrets &regrets);

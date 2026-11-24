@@ -1,10 +1,26 @@
 #include "rps.h"
 #include <cassert>
+#include <cmath>
 #include <iostream>
+
+bool approx_eq(double x, double y) {
+  constexpr double tolerance = 1e-9;
+  return std::abs(x - y) <= tolerance;
+}
 
 void test_approx_eq() {
   assert(approx_eq(0.1 + 0.2, 0.3));
   assert(!approx_eq(1.0, 1.1));
+}
+
+bool array_eq(const Strategy &x, const Strategy &y) {
+  return approx_eq(x[0], y[0]) && approx_eq(x[1], y[1]) &&
+         approx_eq(x[2], y[2]);
+}
+
+void test_array_eq() {
+  assert(array_eq({0, 0, 0}, {0, 0, 0}));
+  assert(array_eq({0, 0, 0.1 + 0.2}, {0, 0, 0.3}));
 }
 
 void test_payoff() {
@@ -20,29 +36,23 @@ void test_payoff() {
   }
 }
 
-bool array_equal(const Strategy &x, const Strategy &y) {
-  return approx_eq(x[0], y[0]) && approx_eq(x[1], y[1]) &&
-         approx_eq(x[2], y[2]);
-}
-
 void test_normalize() {
-  assert(array_equal(normalize({1.0, 3.0, 0}), {0.25, 0.75, 0}));
-  assert(array_equal(normalize({0, 0, 0}), {1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0}));
+  assert(array_eq(normalize({1.0, 3.0, 0}), {0.25, 0.75, 0}));
+  assert(array_eq(normalize({0, 0, 0}), {1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0}));
 }
 
 void test_strategy_of_regrets() {
-  assert(array_equal(strategy_of_regrets({1, -2, 3}), {0.25, 0, 0.75}));
-  assert(array_equal(strategy_of_regrets({-1, -1, 0}),
-                     {1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0}));
-  assert(array_equal(strategy_of_regrets({0, 0, 0}),
-                     {1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0}));
+  assert(array_eq(strategy_of_regrets({1, -2, 3}), {0.25, 0, 0.75}));
+  assert(array_eq(strategy_of_regrets({-1, -1, 0}),
+                  {1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0}));
+  assert(array_eq(strategy_of_regrets({0, 0, 0}),
+                  {1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0}));
 }
 
 void test_action_values() {
-  assert(array_equal(action_values({0.4, 0.3, 0.3}), {0, 0.1, -0.1}));
-  assert(array_equal(action_values({1, 0, 0}), {0, 1, -1}));
-  assert(
-      array_equal(action_values({1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0}), {0, 0, 0}));
+  assert(array_eq(action_values({0.4, 0.3, 0.3}), {0, 0.1, -0.1}));
+  assert(array_eq(action_values({1, 0, 0}), {0, 1, -1}));
+  assert(array_eq(action_values({1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0}), {0, 0, 0}));
 }
 
 void test_expected_value() {
@@ -52,9 +62,9 @@ void test_expected_value() {
 }
 
 void test_average_strategy() {
-  assert(array_equal(average_strategy({1.0, 3.0, 0}), {0.25, 0.75, 0}));
-  assert(array_equal(average_strategy({0, 0, 0}),
-                     {1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0}));
+  assert(array_eq(average_strategy({1.0, 3.0, 0}), {0.25, 0.75, 0}));
+  assert(
+      array_eq(average_strategy({0, 0, 0}), {1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0}));
 }
 
 void test_train_step() {
@@ -62,15 +72,16 @@ void test_train_step() {
   Strategy strategy_sum{};
   Strategy opp = {0.4, 0.3, 0.3};
   train_step(regrets, strategy_sum, opp);
-  assert(array_equal(regrets, {0, 0.1, -0.1}));
-  assert(array_equal(strategy_sum, {1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0}));
+  assert(array_eq(regrets, {0, 0.1, -0.1}));
+  assert(array_eq(strategy_sum, {1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0}));
   train_step(regrets, strategy_sum, opp);
-  assert(array_equal(regrets, {-0.1, 0.1, -0.3}));
-  assert(array_equal(strategy_sum, {1.0 / 3.0, 4.0 / 3.0, 1.0 / 3.0}));
+  assert(array_eq(regrets, {-0.1, 0.1, -0.3}));
+  assert(array_eq(strategy_sum, {1.0 / 3.0, 4.0 / 3.0, 1.0 / 3.0}));
 }
 
 int main() {
   test_approx_eq();
+  test_array_eq();
   test_payoff();
   test_strategy_of_regrets();
   test_action_values();
@@ -78,5 +89,5 @@ int main() {
   test_average_strategy();
   test_normalize();
   test_train_step();
-  std::cout << "Tests green\n";
+  std::cout << "RPS Test green\n";
 }

@@ -1,6 +1,7 @@
 #include "rps.h"
 #include <algorithm>
 #include <array>
+#include <iostream>
 
 constexpr std::array<std::array<int, 3>, 3> payoff_table = {{
     {0, -1, 1},
@@ -10,12 +11,12 @@ constexpr std::array<std::array<int, 3>, 3> payoff_table = {{
 
 int payoff(Rps a, Rps b) { return payoff_table[a][b]; }
 
-Strategy normalize(const std::array<double, 3> &array_sum) {
-  double sum_of_strategies = array_sum[0] + array_sum[1] + array_sum[2];
+Strategy normalize(const std::array<double, 3> &weights) {
+  double total = weights[0] + weights[1] + weights[2];
   Strategy strat{};
-  if (sum_of_strategies > 0) {
+  if (total > 0) {
     for (int i = 0; i < 3; ++i) {
-      strat[i] = array_sum[i] / sum_of_strategies;
+      strat[i] = weights[i] / total;
     }
   } else {
     for (int i = 0; i < 3; ++i) {
@@ -64,4 +65,34 @@ void train_step(Regrets &regrets, Strategy &strategy_sum, const Strategy &opp) {
   for (int i = 0; i < 3; ++i) {
     strategy_sum[i] += player_strat[i];
   }
+}
+
+void print_strategy(const Strategy &strat) {
+  std::cout << strat[0] << " | " << strat[1] << " | " << strat[2] << '\n';
+}
+
+std::pair<Strategy, Strategy> play(Regrets regret1, Regrets regret2,
+                                   int iterations, int print_every) {
+  Strategy sum1 = {0, 0, 0};
+  Strategy sum2 = {0, 0, 0};
+  for (int i = 1; i <= iterations; ++i) {
+    Strategy strat1 = strategy_of_regrets(regret1);
+    Strategy strat2 = strategy_of_regrets(regret2);
+    train_step(regret1, sum1, strat2);
+    train_step(regret2, sum2, strat1);
+    if (print_every > 0 && i % print_every == 0) {
+      Strategy avgstrat1 = average_strategy(sum1);
+      Strategy avgstrat2 = average_strategy(sum2);
+      std::cout << "Iteration: " << i << '\n';
+      std::cout << "Player 1: ";
+      print_strategy(strat1);
+      std::cout << "AVG strat: ";
+      print_strategy(avgstrat1);
+      std::cout << "Player 2: ";
+      print_strategy(strat2);
+      std::cout << "AVG strat: ";
+      print_strategy(avgstrat2);
+    }
+  }
+  return {average_strategy(sum1), average_strategy(sum2)};
 }

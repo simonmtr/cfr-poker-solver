@@ -1,5 +1,6 @@
 #pragma once
 #include <array>
+#include <utility>
 
 enum Rps { ROCK, PAPER, SCISSORS };
 
@@ -20,3 +21,9 @@ double expected_value(const Strategy &o, const Values &u);
 void train_step(Regrets &regrets, Strategy &strategy_sum, const Strategy &opp);
 
 Strategy average_strategy(const Strategy &strategy_sum);
+
+void print_strategy(const Strategy &strat);
+
+std::pair<Strategy, Strategy> play(Regrets regret1, Regrets regret2,
+                                   int iterations = 100'000,
+                                   int print_every = 0);

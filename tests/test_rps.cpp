@@ -79,6 +79,17 @@ void test_train_step() {
   assert(array_eq(strategy_sum, {1.0 / 3.0, 4.0 / 3.0, 1.0 / 3.0}));
 }
 
+void test_play() {
+  constexpr int num_games = 100'000;
+  Regrets regret1 = {1, 0, 0};
+  Regrets regret2 = {0, 1, 0};
+  std::pair<Strategy, Strategy> p = play(regret1, regret2, num_games);
+  for (int i = 0; i < 3; ++i) {
+    assert(std::abs(p.first[i] - (1.0 / 3.0)) < 0.01);
+    assert(std::abs(p.second[i] - (1.0 / 3.0)) < 0.01);
+  }
+}
+
 int main() {
   test_approx_eq();
   test_array_eq();
@@ -89,5 +100,6 @@ int main() {
   test_average_strategy();
   test_normalize();
   test_train_step();
+  test_play();
   std::cout << "RPS Test green\n";
 }

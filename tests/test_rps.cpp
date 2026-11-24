@@ -25,6 +25,11 @@ bool array_equal(const Strategy &x, const Strategy &y) {
          approx_eq(x[2], y[2]);
 }
 
+void test_normalize() {
+  assert(array_equal(normalize({1.0, 3.0, 0}), {0.25, 0.75, 0}));
+  assert(array_equal(normalize({0, 0, 0}), {1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0}));
+}
+
 void test_strategy_of_regrets() {
   assert(array_equal(strategy_of_regrets({1, -2, 3}), {0.25, 0, 0.75}));
   assert(array_equal(strategy_of_regrets({-1, -1, 0}),
@@ -46,6 +51,12 @@ void test_expected_value() {
       expected_value({1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0}, {0, 0.1, -0.1}), 0));
 }
 
+void test_average_strategy() {
+  assert(array_equal(average_strategy({1.0, 3.0, 0}), {0.25, 0.75, 0}));
+  assert(array_equal(average_strategy({0, 0, 0}),
+                     {1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0}));
+}
+
 void test_train_step() {
   Regrets regrets{};
   Strategy strategy_sum{};
@@ -64,6 +75,8 @@ int main() {
   test_strategy_of_regrets();
   test_action_values();
   test_expected_value();
+  test_average_strategy();
+  test_normalize();
   test_train_step();
   std::cout << "Tests green\n";
 }

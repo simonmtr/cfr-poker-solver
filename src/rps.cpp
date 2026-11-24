@@ -16,14 +16,12 @@ constexpr std::array<std::array<int, 3>, 3> payoff_table = {{
 
 int payoff(Rps a, Rps b) { return payoff_table[a][b]; }
 
-Strategy strategy_of_regrets(const Regrets &regrets) {
-  Regrets pos_regrets = {std::max(regrets[0], 0.0), std::max(regrets[1], 0.0),
-                         std::max(regrets[2], 0.0)};
-  double sum_of_regrets = pos_regrets[0] + pos_regrets[1] + pos_regrets[2];
+Strategy normalize(const std::array<double, 3> &array_sum) {
+  double sum_of_strategies = array_sum[0] + array_sum[1] + array_sum[2];
   Strategy strat{};
-  if (sum_of_regrets > 0) {
+  if (sum_of_strategies > 0) {
     for (int i = 0; i < 3; ++i) {
-      strat[i] = pos_regrets[i] / sum_of_regrets;
+      strat[i] = array_sum[i] / sum_of_strategies;
     }
   } else {
     for (int i = 0; i < 3; ++i) {
@@ -31,6 +29,16 @@ Strategy strategy_of_regrets(const Regrets &regrets) {
     }
   }
   return strat;
+}
+
+Strategy strategy_of_regrets(const Regrets &regrets) {
+  Regrets pos_regrets = {std::max(regrets[0], 0.0), std::max(regrets[1], 0.0),
+                         std::max(regrets[2], 0.0)};
+  return normalize(pos_regrets);
+}
+
+Strategy average_strategy(const Strategy &strategy_sum) {
+  return normalize(strategy_sum);
 }
 
 Values action_values(const Strategy &opp_strategy) {

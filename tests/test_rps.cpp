@@ -90,6 +90,22 @@ void test_play() {
   }
 }
 
+void test_biased() {
+  constexpr int num_games = 100'000;
+  Regrets regrets{};
+  Strategy strategy_sum{};
+  Strategy opp = {0.4, 0.3, 0.3};
+  for (int i = 0; i < num_games; ++i) {
+    train_step(regrets, strategy_sum, opp);
+  }
+  Strategy expected = {1 / (3.0 * num_games), 1 - 2 / (3.0 * num_games),
+                       1 / (3.0 * num_games)};
+  Strategy avg_strat = average_strategy(strategy_sum);
+  for (int i = 0; i < 3; ++i) {
+    assert(std::abs(avg_strat[i] - expected[i]) < 1e-12);
+  }
+}
+
 int main() {
   test_approx_eq();
   test_array_eq();
@@ -101,5 +117,6 @@ int main() {
   test_normalize();
   test_train_step();
   test_play();
+  test_biased();
   std::cout << "RPS Test green\n";
 }

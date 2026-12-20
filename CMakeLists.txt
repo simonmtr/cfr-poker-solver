@@ -10,12 +10,18 @@ add_link_options($<$<CONFIG:Debug>:-fsanitize=address,undefined>)
 
 add_library(rps_core src/rps.cpp)
 target_include_directories(rps_core PUBLIC src)
+add_library(kuhn_core src/kuhn.cpp)
+target_include_directories(kuhn_core PUBLIC src)
 
-add_executable(rps src/main.cpp)
-target_link_libraries(rps PRIVATE rps_core)
+add_executable(cfr src/main.cpp)
+target_link_libraries(cfr PRIVATE rps_core)
+target_link_libraries(cfr PRIVATE kuhn_core)
 
 add_executable(rps_tests tests/test_rps.cpp)
 target_link_libraries(rps_tests PRIVATE rps_core)
+add_executable(kuhn_tests tests/test_kuhn.cpp)
+target_link_libraries(kuhn_tests PRIVATE kuhn_core)
 
 enable_testing()
 add_test(NAME rps_tests COMMAND rps_tests)
+add_test(NAME kuhn_tests COMMAND kuhn_tests)

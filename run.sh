@@ -9,4 +9,4 @@ build_dir="build/${build_type}"
 cmake -S . -B "${build_dir}" -DCMAKE_BUILD_TYPE="${build_type}"
 cmake --build "${build_dir}"
 ctest --test-dir "${build_dir}" --output-on-failure
-"./${build_dir}/rps"
+"./${build_dir}/cfr"

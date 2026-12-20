@@ -2,13 +2,17 @@
 #include <iomanip>
 #include <iostream>
 
+void play_rps() {
+  rps::Regrets regret1 = {1, 0, 0};
+  rps::Regrets regret2 = {0, 1, 0};
+
+  std::pair<rps::Strategy, rps::Strategy> p = rps::play(regret1, regret2);
+  rps::print_strategy(p.first);
+  rps::print_strategy(p.second);
+}
+
 int main() {
   std::cout << std::fixed << std::setprecision(3);
-  Regrets regret1 = {1, 0, 0};
-  Regrets regret2 = {0, 1, 0};
-
-  std::pair<Strategy, Strategy> p = play(regret1, regret2);
-  print_strategy(p.first);
-  print_strategy(p.second);
+  play_rps();
   return 0;
 }

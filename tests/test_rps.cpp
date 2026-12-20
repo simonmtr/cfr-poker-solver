@@ -9,7 +9,7 @@ int failures = 0;
       failures += 1;                                                           \
     }                                                                          \
   } while (false)
-
+using namespace rps;
 bool approx_eq(double x, double y) {
   constexpr double tolerance = 1e-9;
   return std::abs(x - y) <= tolerance;

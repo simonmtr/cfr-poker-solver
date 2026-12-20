@@ -1,7 +1,7 @@
 #pragma once
 #include <array>
 #include <utility>
-
+namespace rps {
 enum Rps { ROCK, PAPER, SCISSORS };
 
 using Strategy = std::array<double, 3>;
@@ -27,3 +27,4 @@ void print_strategy(const Strategy &strat);
 std::pair<Strategy, Strategy> play(Regrets regret1, Regrets regret2,
                                    int iterations = 100'000,
                                    int print_every = 0);
+} // namespace rps

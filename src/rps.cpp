@@ -2,7 +2,7 @@
 #include <algorithm>
 #include <array>
 #include <iostream>
-
+namespace rps {
 constexpr std::array<std::array<int, 3>, 3> payoff_table = {{
     {0, -1, 1},
     {1, 0, -1},
@@ -96,3 +96,4 @@ std::pair<Strategy, Strategy> play(Regrets regret1, Regrets regret2,
   }
   return {average_strategy(sum1), average_strategy(sum2)};
 }
+} // namespace rps

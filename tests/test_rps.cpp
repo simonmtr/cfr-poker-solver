@@ -1,14 +1,7 @@
+#include "check.h"
 #include "rps.h"
 #include <cmath>
-#include <iostream>
-int failures = 0;
-#define CHECK(x)                                                               \
-  do {                                                                         \
-    if (!(x)) {                                                                \
-      std::cerr << __FILE__ << ":" << __LINE__ << ": " << #x << " failed\n";   \
-      failures += 1;                                                           \
-    }                                                                          \
-  } while (false)
+
 using namespace rps;
 bool approx_eq(double x, double y) {
   constexpr double tolerance = 1e-9;

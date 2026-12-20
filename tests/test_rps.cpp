@@ -3,8 +3,8 @@
 #include <cmath>
 
 using namespace rps;
-bool approx_eq(double x, double y) {
-  constexpr double tolerance = 1e-9;
+namespace {
+bool approx_eq(double x, double y, double tolerance = 1e-9) {
   return std::abs(x - y) <= tolerance;
 }
 
@@ -27,11 +27,12 @@ void test_payoff() {
   CHECK(payoff(PAPER, ROCK) == 1);
   CHECK(payoff(ROCK, PAPER) == -1);
   CHECK(payoff(SCISSORS, SCISSORS) == 0);
-  for (int i = 0; i < 3; ++i) {
-    for (int j = 0; j < 3; ++j) {
-      Rps a = static_cast<Rps>(i);
-      Rps b = static_cast<Rps>(j);
-      CHECK(payoff(a, b) == -payoff(b, a));
+  for (int own = 0; own < num_actions; ++own) {
+    for (int opponent = 0; opponent < num_actions; ++opponent) {
+      Rps own_action = static_cast<Rps>(own);
+      Rps opponent_action = static_cast<Rps>(opponent);
+      CHECK(payoff(own_action, opponent_action) ==
+            -payoff(opponent_action, own_action));
     }
   }
 }
@@ -70,41 +71,43 @@ void test_average_strategy() {
 void test_train_step() {
   Regrets regrets{};
   Strategy strategy_sum{};
-  Strategy opp = {0.4, 0.3, 0.3};
-  train_step(regrets, strategy_sum, opp);
+  Strategy opponent_strategy = {0.4, 0.3, 0.3};
+  train_step(regrets, strategy_sum, opponent_strategy);
   CHECK(array_eq(regrets, {0, 0.1, -0.1}));
   CHECK(array_eq(strategy_sum, {1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0}));
-  train_step(regrets, strategy_sum, opp);
+  train_step(regrets, strategy_sum, opponent_strategy);
   CHECK(array_eq(regrets, {-0.1, 0.1, -0.3}));
   CHECK(array_eq(strategy_sum, {1.0 / 3.0, 4.0 / 3.0, 1.0 / 3.0}));
 }
 
 void test_play() {
-  constexpr int num_games = 100'000;
-  Regrets regret1 = {1, 0, 0};
-  Regrets regret2 = {0, 1, 0};
-  std::pair<Strategy, Strategy> p = play(regret1, regret2, num_games);
-  for (int i = 0; i < 3; ++i) {
-    CHECK(std::abs(p.first[i] - (1.0 / 3.0)) < 0.01);
-    CHECK(std::abs(p.second[i] - (1.0 / 3.0)) < 0.01);
+  constexpr int iterations = 100'000;
+  Regrets regrets_p1 = {1, 0, 0};
+  Regrets regrets_p2 = {0, 1, 0};
+  auto [average_p1, average_p2] = play(regrets_p1, regrets_p2, iterations);
+  for (int a = 0; a < num_actions; ++a) {
+    CHECK(std::abs(average_p1[a] - (1.0 / 3.0)) < 0.01);
+    CHECK(std::abs(average_p2[a] - (1.0 / 3.0)) < 0.01);
   }
 }
 
 void test_biased() {
-  constexpr int num_games = 100'000;
+  constexpr int iterations = 100'000;
   Regrets regrets{};
   Strategy strategy_sum{};
-  Strategy opp = {0.4, 0.3, 0.3};
-  for (int i = 0; i < num_games; ++i) {
-    train_step(regrets, strategy_sum, opp);
+  Strategy opponent_strategy = {0.4, 0.3, 0.3};
+  for (int i = 0; i < iterations; ++i) {
+    train_step(regrets, strategy_sum, opponent_strategy);
   }
-  Strategy expected = {1 / (3.0 * num_games), 1 - 2 / (3.0 * num_games),
-                       1 / (3.0 * num_games)};
-  Strategy avg_strat = average_strategy(strategy_sum);
-  for (int i = 0; i < 3; ++i) {
-    CHECK(std::abs(avg_strat[i] - expected[i]) < 1e-12);
+  Strategy expected = {1 / (3.0 * iterations), 1 - 2 / (3.0 * iterations),
+                       1 / (3.0 * iterations)};
+  Strategy average = average_strategy(strategy_sum);
+  for (int a = 0; a < num_actions; ++a) {
+    CHECK(std::abs(average[a] - expected[a]) < 1e-12);
   }
 }
+
+} // namespace
 
 int main() {
   test_approx_eq();
@@ -118,5 +121,6 @@ int main() {
   test_train_step();
   test_play();
   test_biased();
+
   return failures > 0 ? 1 : 0;
 }

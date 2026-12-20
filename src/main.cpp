@@ -3,13 +3,13 @@
 #include <iostream>
 
 void play_rps() {
-  rps::Regrets regret1 = {1, 0, 0};
-  rps::Regrets regret2 = {0, 1, 0};
+  const rps::Regrets regrets_p1 = {1, 0, 0};
+  const rps::Regrets regrets_p2 = {0, 1, 0};
 
-  std::pair<rps::Strategy, rps::Strategy> p = rps::play(regret1, regret2);
+  const auto [average_p1, average_p2] = rps::play(regrets_p1, regrets_p2);
   std::cout << "rock-paper-scissors, average strategy:\n";
-  rps::print_strategy(p.first);
-  rps::print_strategy(p.second);
+  rps::print_strategy(average_p1);
+  rps::print_strategy(average_p2);
 }
 
 int main() {

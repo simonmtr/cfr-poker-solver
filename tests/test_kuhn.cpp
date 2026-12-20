@@ -50,8 +50,5 @@ int main() {
   test_is_terminal();
   test_current_player();
   test_info_set_key();
-  if (failures > 0) {
-    return 1;
-  }
-  return 0;
+  return failures > 0 ? 1 : 0;
 }

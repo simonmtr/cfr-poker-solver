@@ -118,8 +118,5 @@ int main() {
   test_train_step();
   test_play();
   test_biased();
-  if (failures > 0) {
-    return 1;
-  }
-  return 0;
+  return failures > 0 ? 1 : 0;
 }

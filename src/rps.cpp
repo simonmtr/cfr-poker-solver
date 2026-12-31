@@ -82,27 +82,14 @@ void print_strategy(const Strategy &strategy) {
 }
 
 std::pair<Strategy, Strategy> play(Regrets regrets_p1, Regrets regrets_p2,
-                                   int iterations, int print_every) {
+                                   int iterations) {
   Strategy strategy_sum_p1 = {0.0, 0.0, 0.0};
   Strategy strategy_sum_p2 = {0.0, 0.0, 0.0};
-  for (int i = 1; i <= iterations; ++i) {
+  for (int i = 0; i < iterations; ++i) {
     const Strategy strategy_p1 = strategy_of_regrets(regrets_p1);
     const Strategy strategy_p2 = strategy_of_regrets(regrets_p2);
     train_step(regrets_p1, strategy_sum_p1, strategy_p2);
     train_step(regrets_p2, strategy_sum_p2, strategy_p1);
-    if (print_every > 0 && i % print_every == 0) {
-      const Strategy average_p1 = average_strategy(strategy_sum_p1);
-      const Strategy average_p2 = average_strategy(strategy_sum_p2);
-      std::cout << "Iteration: " << i << '\n';
-      std::cout << "Player 1: ";
-      print_strategy(strategy_p1);
-      std::cout << "AVG strat: ";
-      print_strategy(average_p1);
-      std::cout << "Player 2: ";
-      print_strategy(strategy_p2);
-      std::cout << "AVG strat: ";
-      print_strategy(average_p2);
-    }
   }
   return {average_strategy(strategy_sum_p1), average_strategy(strategy_sum_p2)};
 }

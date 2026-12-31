@@ -27,6 +27,7 @@ double best_response_value_p2(const StrategyProfile &strategy_profile);
 double exploitability(const StrategyProfile &strategy_profile);
 
 using ActionSums = std::array<double, num_actions>;
+using ActionValues = std::array<double, num_actions>;
 
 struct RegretStrategySums {
   ActionSums regret_sum{};

@@ -27,6 +27,5 @@ Strategy average_strategy(const Strategy &strategy_sum);
 void print_strategy(const Strategy &strategy);
 
 std::pair<Strategy, Strategy> play(Regrets regrets_p1, Regrets regrets_p2,
-                                   int iterations = 100'000,
-                                   int print_every = 0);
+                                   int iterations = 100'000);
 } // namespace rps

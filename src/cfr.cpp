@@ -120,7 +120,7 @@ double cfr(RegretStrategySumsTable &table, Cards cards,
   RegretStrategySums &node = table[info_set_key(cards, history)];
   const Strategy strategy = current_strategy(node);
 
-  Strategy values{};
+  ActionValues values{};
   double value = 0.0;
   for (int a = 0; a < num_actions; ++a) {
     const std::string next = history + actions[a];

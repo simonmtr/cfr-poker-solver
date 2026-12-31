@@ -60,7 +60,8 @@ void test_exploitability() {
   for (double alpha : alphas) {
     CHECK(approx_eq(exploitability(kuhn_equilibrium(alpha)), 0.0));
   }
-  CHECK(exploitability(constant_strategy_profile({0.5, 0.5})) > 0.1);
+  CHECK(approx_eq(exploitability(constant_strategy_profile({0.5, 0.5})),
+                  11.0 / 12.0));
 }
 
 void test_current_strategy() {
